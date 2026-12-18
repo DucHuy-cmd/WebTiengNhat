@@ -1943,9 +1943,15 @@ td.cell-wrong {
 }
 
 .badge-n3 {
-    background: #f3e8ff;
-    color: #7c3aed;
-    border: 1px solid #c4b5fd;
+    background: #fee2e2;
+    color: #c41e1e;
+    border: 1px solid #fca5a5;
+}
+
+.badge-kaigo {
+    background: #e0f2fe;
+    color: #0284c7;
+    border: 1px solid #7dd3fc;
 }
 
 .level-tab-info {
@@ -1966,30 +1972,47 @@ td.cell-wrong {
     margin-top: 0.1rem;
 }
 
-/* Active State N4 */
-.level-tab-btn.active[data-level="N4"] {
+/* Active State Mimikara N3 */
+.level-tab-btn.active[data-tab="mimikara"] {
+    background: #fdf2f2;
+    border-color: #c41e1e;
+    box-shadow: 0 4px 12px rgba(196, 30, 30, 0.15);
+}
+
+.level-tab-btn.active[data-tab="mimikara"] .badge-n3 {
+    background: #c41e1e;
+    color: #ffffff;
+    border-color: #c41e1e;
+}
+
+/* Active State Kaigo */
+.level-tab-btn.active[data-tab="kaigo"] {
     background: #f0f9ff;
     border-color: #0284c7;
     box-shadow: 0 4px 12px rgba(2, 132, 199, 0.15);
 }
 
-.level-tab-btn.active[data-level="N4"] .badge-n4 {
+.level-tab-btn.active[data-tab="kaigo"] .badge-kaigo {
     background: #0284c7;
     color: #ffffff;
     border-color: #0284c7;
 }
 
-/* Active State N3 */
-.level-tab-btn.active[data-level="N3"] {
-    background: #faf5ff;
-    border-color: #7c3aed;
-    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.15);
+/* Kaigo 3-Column Mode (Ẩn cột Âm Hán Việt, dãn đều 3 cột Chữ to / Chữ nhỏ / Tiếng Việt) */
+.vocab-table.kaigo-mode .col-hanviet,
+.vocab-table.kaigo-mode .td-hanviet {
+    display: none;
 }
 
-.level-tab-btn.active[data-level="N3"] .badge-n3 {
-    background: #7c3aed;
-    color: #ffffff;
-    border-color: #7c3aed;
+.vocab-table.kaigo-mode .col-kanji { width: 30% !important; }
+.vocab-table.kaigo-mode .col-nihongo { width: 32% !important; }
+.vocab-table.kaigo-mode .col-vietnam { width: 38% !important; }
+
+@media (max-width: 768px) {
+    .vocab-table.kaigo-mode .col-stt { width: 30px !important; }
+    .vocab-table.kaigo-mode .col-kanji { width: 29% !important; }
+    .vocab-table.kaigo-mode .col-nihongo { width: 33% !important; }
+    .vocab-table.kaigo-mode .col-vietnam { width: 38% !important; }
 }
 
 @media (max-width: 600px) {

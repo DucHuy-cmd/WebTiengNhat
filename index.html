@@ -15,24 +15,24 @@
     <meta name="apple-mobile-web-app-title" content="Mimikara N3">
 
     <!-- Icons for iOS Safari & Android -->
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png?v=13">
-    <link rel="apple-touch-icon" sizes="192x192" href="assets/icon-192.png?v=13">
-    <link rel="apple-touch-icon" sizes="512x512" href="assets/icon-512.png?v=13">
-    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=13">
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-180.png?v=13">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png?v=14">
+    <link rel="apple-touch-icon" sizes="192x192" href="assets/icon-192.png?v=14">
+    <link rel="apple-touch-icon" sizes="512x512" href="assets/icon-512.png?v=14">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=14">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-180.png?v=14">
 
     <!-- Fonts & CSS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=13">
+    <link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body>
     <header class="app-header">
         <div class="header-container">
             <div class="header-brand">
                 <div class="header-icon">
-                    <img src="assets/icon-180.png?v=13" alt="App Icon" class="header-app-icon">
+                    <img src="assets/icon-180.png?v=14" alt="App Icon" class="header-app-icon">
                 </div>
                 <div class="header-text">
                     <h1 id="app-header-title">880 Từ Vựng N3 Mimikara</h1>
@@ -57,9 +57,29 @@
     <main class="main-container">
         <!-- BẢNG ĐIỀU KHIỂN -->
         <section class="card controls-card" id="controls-section">
+            <!-- BỘ CHUYỂN TAB: MIMIKARA N3 vs KAIGO -->
+            <div class="level-switcher-container" id="dataset-tab-switcher">
+                <div class="level-tabs" role="tablist">
+                    <button type="button" class="level-tab-btn active" data-tab="mimikara" id="tab-btn-mimikara">
+                        <span class="level-tab-badge badge-n3">N3</span>
+                        <div class="level-tab-info">
+                            <span class="level-tab-name">📚 Mimikara N3</span>
+                            <span class="level-tab-sub">635 từ • 8 bài • 4 cột</span>
+                        </div>
+                    </button>
+                    <button type="button" class="level-tab-btn" data-tab="kaigo" id="tab-btn-kaigo">
+                        <span class="level-tab-badge badge-kaigo">介護</span>
+                        <div class="level-tab-info">
+                            <span class="level-tab-name">🏥 Kaigo (Điều dưỡng)</span>
+                            <span class="level-tab-sub">267 từ • 28 bài PDF • 3 cột</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
             <div class="pdf-title-banner">
-                <div class="pdf-title-main">880 TỪ VỰNG N3 MIMIKARA</div>
-                <div class="pdf-title-sub">▸▸ Chia chuẩn theo 8 bài (635 từ) • Phong cách Vô Diện JP ◂◂</div>
+                <div class="pdf-title-main" id="pdf-banner-main">880 TỪ VỰNG N3 MIMIKARA</div>
+                <div class="pdf-title-sub" id="pdf-banner-sub">▸▸ Chia chuẩn theo 8 bài (635 từ) • Phong cách Vô Diện JP ◂◂</div>
             </div>
             
             <!-- HÀNG 1: Chọn bộ từ & Số lượng từ -->
@@ -123,19 +143,19 @@
                         <span class="label-icon">🎯</span> Chọn cột muốn ẩn để điền (chọn được nhiều cột):
                     </label>
                     <div class="quiz-columns-grid" id="quiz-columns-group">
-                        <label class="col-check-pill">
+                        <label class="col-check-pill" id="col-pill-kanji">
                             <input type="checkbox" name="quiz-col" value="kanji">
-                            <span>漢字 TỪ VỰNG</span>
+                            <span id="col-pill-label-kanji">漢字 TỪ VỰNG</span>
                         </label>
-                        <label class="col-check-pill checked">
+                        <label class="col-check-pill checked" id="col-pill-nihongo">
                             <input type="checkbox" name="quiz-col" value="nihongo" checked>
-                            <span>🇯🇵 CÁCH ĐỌC</span>
+                            <span id="col-pill-label-nihongo">🇯🇵 CÁCH ĐỌC</span>
                         </label>
-                        <label class="col-check-pill">
+                        <label class="col-check-pill" id="col-pill-vietnam">
                             <input type="checkbox" name="quiz-col" value="vietnam">
-                            <span>🇻🇳 NGHĨA</span>
+                            <span id="col-pill-label-vietnam">🇻🇳 NGHĨA</span>
                         </label>
-                        <label class="col-check-pill">
+                        <label class="col-check-pill" id="col-pill-hanviet">
                             <input type="checkbox" name="quiz-col" value="hanviet">
                             <span>📜 ÂM HÁN VIỆT</span>
                         </label>
@@ -152,7 +172,7 @@
 
             <div class="action-center mode-actions-group">
                 <button id="start-btn" class="btn btn-primary btn-xl">
-                    <span class="btn-icon">📋</span> Học Bảng 4 Cột
+                    <span class="btn-icon">📋</span> <span id="start-btn-text">Học Bảng 4 Cột</span>
                 </button>
                 <button id="start-game-btn" class="btn btn-game btn-xl">
                     <span class="btn-icon">⚡</span> Chơi Game Gõ Phím
@@ -186,28 +206,28 @@
                 💡 <strong>Kiểm tra tức thì:</strong> Gõ xong nhấn <strong>Enter</strong> hoặc chuyển sang ô khác. Đúng sẽ báo <strong class="badge-success-inline">xanh 🟢</strong> và tự nhảy tiếp; sai sẽ rung báo <strong class="badge-danger-inline">đỏ 🔴</strong> để bạn tự gõ lại cho đến khi đúng (tuyệt đối không hiện đáp án). <em>(Nhấn <strong>Shift + Enter</strong> nếu muốn bỏ qua câu)</em>.
             </div>
 
-            <!-- Bảng 4 Cột Chuẩn Theo PDF Mimikara -->
-            <div class="table-container pdf-table-frame">
+            <!-- Bảng Học Chuẩn -->
+            <div class="table-container pdf-table-frame" id="table-container-frame">
                 <div class="pdf-table-top-header">
-                    <span class="pdf-mascot-pill">👻 Mimikara N3</span>
+                    <span class="pdf-mascot-pill" id="pdf-mascot-pill">👻 Mimikara N3</span>
                     <span id="pdf-lesson-heading" class="pdf-lesson-heading">▸▸ Bài 1 ◂◂</span>
-                    <span class="pdf-page-badge">N3</span>
+                    <span class="pdf-page-badge" id="pdf-page-badge">N3</span>
                 </div>
                 <table class="vocab-table" id="vocab-table">
                     <thead>
                         <tr>
                             <th class="col-stt">STT</th>
-                            <th class="col-kanji">TỪ VỰNG</th>
-                            <th class="col-nihongo">CÁCH ĐỌC</th>
-                            <th class="col-vietnam">NGHĨA</th>
-                            <th class="col-hanviet">ÂM HÁN VIỆT</th>
+                            <th class="col-kanji" id="th-kanji">TỪ VỰNG</th>
+                            <th class="col-nihongo" id="th-nihongo">CÁCH ĐỌC</th>
+                            <th class="col-vietnam" id="th-vietnam">NGHĨA</th>
+                            <th class="col-hanviet" id="th-hanviet">ÂM HÁN VIỆT</th>
                         </tr>
                     </thead>
                     <tbody id="vocab-body">
                         <!-- Render động qua JavaScript -->
                     </tbody>
                 </table>
-                <div class="pdf-table-footer-bar">
+                <div class="pdf-table-footer-bar" id="pdf-table-footer-bar">
                     🏮 Tiếng Nhật không khó — 880 Từ Vựng N3 Mimikara 🏮
                 </div>
             </div>
@@ -377,7 +397,7 @@
     </main>
 
     <footer class="app-footer">
-        <p>🏮 <strong>880 Từ Vựng N3 Mimikara</strong> &bull; Chia chuẩn theo 8 bài (Bài 1–8)</p>
+        <p>🏮 <strong>Mimikara N3</strong> (8 bài) &amp; 🏥 <strong>Kaigo Điều Dưỡng</strong> (28 bài)</p>
     </footer>
 
     <!-- MODAL HƯỚNG DẪN CÀI ĐẶT APP CHO IPHONE & ANDROID -->
@@ -500,8 +520,9 @@
     </div>
 
     <!-- Scripts -->
-    <script src="js/data.js?v=13"></script>
-    <script src="js/app.js?v=13"></script>
+    <script src="js/data.js?v=14"></script>
+    <script src="js/data_kaigo.js?v=14"></script>
+    <script src="js/app.js?v=14"></script>
 
     <!-- PWA Service Worker Registration -->
     <script>

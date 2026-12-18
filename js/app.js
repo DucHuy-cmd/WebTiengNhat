@@ -106,8 +106,7 @@
         initPwaHandlers();
         initStreakHandlers();
         StreakManager.init();
-        populateCategories();
-        updateCategoryStatsUI();
+        initDatasetTabs();
         initGameHandlers();
     }
 
@@ -439,20 +438,160 @@
     }
 
     // ========================================================
-    //  Dataset & Storage Configuration (880 Từ Vựng N3 Mimikara)
+    //  Dataset & Storage Configuration (Tab: Mimikara N3 vs Kaigo)
     // ========================================================
-    var currentLevel = 'N3';
+    var activeTab = 'mimikara';
+    try {
+        activeTab = localStorage.getItem('webtiengnhat_active_tab') || 'mimikara';
+    } catch (e) {}
+    var currentLevel = activeTab === 'kaigo' ? 'Kaigo' : 'N3';
 
     function getStorageKey() {
-        return 'mimikara_n3_progress_v1';
+        return activeTab === 'kaigo' ? 'kaigo_nihongo_progress_v1' : 'mimikara_n3_progress_v1';
     }
 
     function getActiveVocabData() {
+        if (activeTab === 'kaigo' && typeof vocabData_Kaigo !== 'undefined') {
+            return vocabData_Kaigo;
+        }
         return typeof vocabData !== 'undefined' ? vocabData : {};
     }
 
     function getActiveCategoryLabels() {
+        if (activeTab === 'kaigo' && typeof categoryLabels_Kaigo !== 'undefined') {
+            return categoryLabels_Kaigo;
+        }
         return typeof categoryLabels !== 'undefined' ? categoryLabels : {};
+    }
+
+    function initDatasetTabs() {
+        var btnMimikara = document.getElementById('tab-btn-mimikara');
+        var btnKaigo    = document.getElementById('tab-btn-kaigo');
+        var headerTitle = document.getElementById('app-header-title');
+        var bannerMain  = document.getElementById('pdf-banner-main');
+        var bannerSub   = document.getElementById('pdf-banner-sub');
+        var startBtnTxt = document.getElementById('start-btn-text');
+
+        var pillHanviet = document.getElementById('col-pill-hanviet');
+        var lblKanji    = document.getElementById('col-pill-label-kanji');
+        var lblNihongo  = document.getElementById('col-pill-label-nihongo');
+        var lblVietnam  = document.getElementById('col-pill-label-vietnam');
+
+        var vocabTable  = document.getElementById('vocab-table');
+        var thKanji     = document.getElementById('th-kanji');
+        var thNihongo   = document.getElementById('th-nihongo');
+        var thVietnam   = document.getElementById('th-vietnam');
+        var mascotPill  = document.getElementById('pdf-mascot-pill');
+        var pageBadge   = document.getElementById('pdf-page-badge');
+        var footerBar   = document.getElementById('pdf-table-footer-bar');
+
+        function applyTab(tab) {
+            activeTab = tab === 'kaigo' ? 'kaigo' : 'mimikara';
+            currentLevel = activeTab === 'kaigo' ? 'Kaigo' : 'N3';
+            try {
+                localStorage.setItem('webtiengnhat_active_tab', activeTab);
+            } catch (e) {}
+
+            if (btnMimikara) btnMimikara.classList.toggle('active', activeTab === 'mimikara');
+            if (btnKaigo) btnKaigo.classList.toggle('active', activeTab === 'kaigo');
+
+            var isKaigo = activeTab === 'kaigo';
+
+            if (headerTitle) {
+                headerTitle.textContent = isKaigo ? 'Từ Vựng Kaigo (Điều dưỡng)' : '880 Từ Vựng N3 Mimikara';
+            }
+            if (bannerMain) {
+                bannerMain.textContent = isKaigo ? 'TỪ VỰNG KAIGO (介護の日本語)' : '880 TỪ VỰNG N3 MIMIKARA';
+            }
+            if (bannerSub) {
+                bannerSub.textContent = isKaigo
+                    ? '▸▸ Trọn bộ 267 từ điều dưỡng (28 bài PDF Kenkyu) • 3 cột ◂◂'
+                    : '▸▸ Chia chuẩn theo 8 bài (635 từ) • Phong cách Vô Diện JP ◂◂';
+            }
+            if (startBtnTxt) {
+                startBtnTxt.textContent = isKaigo ? 'Học Bảng 3 Cột' : 'Học Bảng 4 Cột';
+            }
+
+            if (isKaigo) {
+                columnNames.kanji = 'Chữ to';
+                columnNames.nihongo = 'Chữ nhỏ';
+                columnNames.vietnam = 'Tiếng Việt';
+                if (lblKanji) lblKanji.textContent = '漢字 CHỮ TO (Từ vựng)';
+                if (lblNihongo) lblNihongo.textContent = '🇯🇵 CHỮ NHỎ (Cách đọc)';
+                if (lblVietnam) lblVietnam.textContent = '🇻🇳 TIẾNG VIỆT';
+                if (pillHanviet) {
+                    pillHanviet.classList.add('hidden');
+                    var hvCb = pillHanviet.querySelector('input[type="checkbox"]');
+                    if (hvCb && hvCb.checked) {
+                        hvCb.checked = false;
+                        pillHanviet.classList.remove('checked');
+                    }
+                }
+                // Đảm bảo vẫn còn ít nhất 1 trong 3 cột được chọn
+                if (quizColCheckboxes) {
+                    var anyChecked = false;
+                    quizColCheckboxes.forEach(function (cb) {
+                        if (cb.value !== 'hanviet' && cb.checked) anyChecked = true;
+                    });
+                    if (!anyChecked) {
+                        var nihongoCb = document.querySelector('input[name="quiz-col"][value="nihongo"]');
+                        if (nihongoCb) {
+                            nihongoCb.checked = true;
+                            if (nihongoCb.parentElement) nihongoCb.parentElement.classList.add('checked');
+                        }
+                    }
+                }
+                if (vocabTable) vocabTable.classList.add('kaigo-mode');
+                if (thKanji) thKanji.textContent = 'CHỮ TO';
+                if (thNihongo) thNihongo.textContent = 'CHỮ NHỎ';
+                if (thVietnam) thVietnam.textContent = 'TIẾNG VIỆT';
+                if (mascotPill) mascotPill.textContent = '🏥 Kaigo PDF';
+                if (pageBadge) pageBadge.textContent = '介護';
+                if (footerBar) footerBar.textContent = '🏥 Giáo trình Tiếng Nhật Điều Dưỡng (介護の日本語) • 267 Từ Vựng 🏥';
+            } else {
+                columnNames.kanji = 'Từ vựng';
+                columnNames.nihongo = 'Cách đọc';
+                columnNames.vietnam = 'Nghĩa';
+                if (lblKanji) lblKanji.textContent = '漢字 TỪ VỰNG';
+                if (lblNihongo) lblNihongo.textContent = '🇯🇵 CÁCH ĐỌC';
+                if (lblVietnam) lblVietnam.textContent = '🇻🇳 NGHĨA';
+                if (pillHanviet) pillHanviet.classList.remove('hidden');
+                if (vocabTable) vocabTable.classList.remove('kaigo-mode');
+                if (thKanji) thKanji.textContent = 'TỪ VỰNG';
+                if (thNihongo) thNihongo.textContent = 'CÁCH ĐỌC';
+                if (thVietnam) thVietnam.textContent = 'NGHĨA';
+                if (mascotPill) mascotPill.textContent = '👻 Mimikara N3';
+                if (pageBadge) pageBadge.textContent = 'N3';
+                if (footerBar) footerBar.textContent = '🏮 Tiếng Nhật không khó — 880 Từ Vựng N3 Mimikara 🏮';
+            }
+
+            populateCategories();
+            updateCategoryStatsUI();
+
+            if ((quizSection && !quizSection.classList.contains('hidden')) ||
+                (gameSection && !gameSection.classList.contains('hidden')) ||
+                (gameResultSection && !gameResultSection.classList.contains('hidden'))) {
+                hide(quizSection);
+                if (resultSection) hide(resultSection);
+                if (gameSection) hide(gameSection);
+                if (gameResultSection) hide(gameResultSection);
+                show(controlsSection);
+            }
+        }
+
+        if (btnMimikara) {
+            btnMimikara.addEventListener('click', function () {
+                if (activeTab !== 'mimikara') applyTab('mimikara');
+            });
+        }
+
+        if (btnKaigo) {
+            btnKaigo.addEventListener('click', function () {
+                if (activeTab !== 'kaigo') applyTab('kaigo');
+            });
+        }
+
+        applyTab(activeTab);
     }
 
     // ========================================================
@@ -879,7 +1018,9 @@
         selectedQuizModes = [];
         if (quizColCheckboxes && quizColCheckboxes.length > 0) {
             quizColCheckboxes.forEach(function (cb) {
-                if (cb.checked) selectedQuizModes.push(cb.value);
+                if (cb.checked && (activeTab !== 'kaigo' || cb.value !== 'hanviet')) {
+                    selectedQuizModes.push(cb.value);
+                }
             });
         }
         if (selectedQuizModes.length === 0) {
@@ -1248,7 +1389,9 @@
 
     function renderTable() {
         vocabBody.innerHTML = '';
-        var columns = ['kanji', 'nihongo', 'vietnam', 'hanviet'];
+        var columns = (activeTab === 'kaigo')
+            ? ['kanji', 'nihongo', 'vietnam']
+            : ['kanji', 'nihongo', 'vietnam', 'hanviet'];
 
         currentData.forEach(function (word, index) {
             var tr = document.createElement('tr');
@@ -1949,7 +2092,7 @@
 
         // Update Level tag
         var catName = (getActiveCategoryLabels()[currentCategory] || 'Từ vựng');
-        var flag = '🏮 Mimikara N3';
+        var flag = activeTab === 'kaigo' ? '🏥 Kaigo' : '🏮 Mimikara N3';
         if (gameLevelTag) gameLevelTag.textContent = flag + ' • ' + catName;
 
         updateGameHUD();
