@@ -1,13 +1,13 @@
 {
-  "name": "Học Từ Vựng Tiếng Nhật — Minna no Nihongo",
-  "short_name": "Học Tiếng Nhật",
-  "description": "Ứng dụng học 2,303 từ vựng tiếng Nhật N4 & N5 theo giáo trình Minna no Nihongo",
+  "name": "880 Từ Vựng N3 Mimikara",
+  "short_name": "Mimikara N3",
+  "description": "Ứng dụng học 880 Từ Vựng N3 Mimikara Oboeru (Bài 1–8)",
   "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f8fb",
-  "theme_color": "#0b88c0",
+  "background_color": "#fdf6ee",
+  "theme_color": "#c41e1e",
   "orientation": "portrait-primary",
   "lang": "vi",
   "icons": [

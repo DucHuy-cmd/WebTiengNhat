@@ -50,12 +50,12 @@
     var quizMode        = 'nihongo';
     var isChecked       = false;
 
-    // Display labels for quiz columns
+    // Display labels for quiz columns (chuẩn theo PDF Mimikara)
     var columnNames = {
-        nihongo: 'Tiếng Nhật',
-        vietnam: 'Tiếng Việt',
-        kanji:   'Kanji',
-        hanviet: 'Hán Việt'
+        kanji:   'Từ vựng',
+        nihongo: 'Cách đọc',
+        vietnam: 'Nghĩa',
+        hanviet: 'Âm Hán Việt'
     };
 
     // ========================================================
@@ -106,7 +106,8 @@
         initPwaHandlers();
         initStreakHandlers();
         StreakManager.init();
-        initLevelSwitcher();
+        populateCategories();
+        updateCategoryStatsUI();
         initGameHandlers();
     }
 
@@ -438,86 +439,20 @@
     }
 
     // ========================================================
-    //  Multi-Level Management (JLPT N4 vs JLPT N3)
+    //  Dataset & Storage Configuration (880 Từ Vựng N3 Mimikara)
     // ========================================================
-    var currentLevel = 'N4';
-    try {
-        currentLevel = localStorage.getItem('webtiengnhat_selected_level') || 'N4';
-    } catch (e) {}
-
-    // Auto-migrate legacy N4 progress if present
-    try {
-        if (!localStorage.getItem('webtiengnhat_progress_n4')) {
-            var legacy = localStorage.getItem('minna_vocab_progress_v2') || localStorage.getItem('webtiengnhat_progress');
-            if (legacy) {
-                localStorage.setItem('webtiengnhat_progress_n4', legacy);
-            }
-        }
-    } catch (e) {}
+    var currentLevel = 'N3';
 
     function getStorageKey() {
-        return currentLevel === 'N3' ? 'webtiengnhat_progress_n3' : 'webtiengnhat_progress_n4';
+        return 'mimikara_n3_progress_v1';
     }
 
     function getActiveVocabData() {
-        if (currentLevel === 'N3' && typeof vocabData_N3 !== 'undefined') {
-            return vocabData_N3;
-        }
         return typeof vocabData !== 'undefined' ? vocabData : {};
     }
 
     function getActiveCategoryLabels() {
-        if (currentLevel === 'N3' && typeof categoryLabels_N3 !== 'undefined') {
-            return categoryLabels_N3;
-        }
         return typeof categoryLabels !== 'undefined' ? categoryLabels : {};
-    }
-
-    function initLevelSwitcher() {
-        var btnN4 = document.getElementById('level-btn-n4');
-        var btnN3 = document.getElementById('level-btn-n3');
-        var headerTitle = document.getElementById('app-header-title');
-
-        function applyLevel(lvl) {
-            currentLevel = lvl;
-            try {
-                localStorage.setItem('webtiengnhat_selected_level', lvl);
-            } catch (e) {}
-
-            if (btnN4) btnN4.classList.toggle('active', lvl === 'N4');
-            if (btnN3) btnN3.classList.toggle('active', lvl === 'N3');
-
-            if (headerTitle) {
-                headerTitle.textContent = lvl === 'N3' ? 'Học Từ Vựng N3' : 'Học Từ Vựng N4';
-            }
-
-            populateCategories();
-            updateCategoryStatsUI();
-
-            if ((quizSection && !quizSection.classList.contains('hidden')) ||
-                (gameSection && !gameSection.classList.contains('hidden')) ||
-                (gameResultSection && !gameResultSection.classList.contains('hidden'))) {
-                hide(quizSection);
-                if (resultSection) hide(resultSection);
-                if (gameSection) hide(gameSection);
-                if (gameResultSection) hide(gameResultSection);
-                show(controlsSection);
-            }
-        }
-
-        if (btnN4) {
-            btnN4.addEventListener('click', function () {
-                if (currentLevel !== 'N4') applyLevel('N4');
-            });
-        }
-
-        if (btnN3) {
-            btnN3.addEventListener('click', function () {
-                if (currentLevel !== 'N3') applyLevel('N3');
-            });
-        }
-
-        applyLevel(currentLevel);
     }
 
     // ========================================================
@@ -991,7 +926,12 @@
         });
 
         // Update headers
-        quizTitle.textContent = getActiveCategoryLabels()[currentCategory] || 'Từ vựng';
+        var catTitle = getActiveCategoryLabels()[currentCategory] || 'Từ vựng';
+        quizTitle.textContent = catTitle;
+        var pdfHeading = document.getElementById('pdf-lesson-heading');
+        if (pdfHeading) {
+            pdfHeading.textContent = '▸▸ ' + catTitle.split('—')[0].trim() + ' ◂◂';
+        }
         quizBadge.textContent = 'Đang học: ' + columnNames[quizMode];
         quizCounter.textContent = '0 / ' + currentData.length + ' từ';
         updateProgress();
@@ -1250,7 +1190,7 @@
 
     function renderTable() {
         vocabBody.innerHTML = '';
-        var columns = ['nihongo', 'vietnam', 'kanji', 'hanviet'];
+        var columns = ['kanji', 'nihongo', 'vietnam', 'hanviet'];
 
         currentData.forEach(function (word, index) {
             var tr = document.createElement('tr');
@@ -1933,7 +1873,7 @@
 
         // Update Level tag
         var catName = (getActiveCategoryLabels()[currentCategory] || 'Từ vựng');
-        var flag = currentLevel === 'N3' ? '🌸 N3' : '🎌 N4';
+        var flag = '🏮 Mimikara N3';
         if (gameLevelTag) gameLevelTag.textContent = flag + ' • ' + catName;
 
         updateGameHUD();

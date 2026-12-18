@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Học Từ Vựng N4 — Minna no Nihongo</title>
-    <meta name="description" content="Ứng dụng học 2,303 từ vựng tiếng Nhật N4 & N5 theo giáo trình Minna no Nihongo (Bài 1–50)">
+    <title>880 Từ Vựng N3 Mimikara — Luyện Tập &amp; Game Gõ Phím</title>
+    <meta name="description" content="Ứng dụng học 880 Từ Vựng N3 Mimikara Oboeru (Bài 1–8) theo chuẩn Vô Diện JP">
 
     <!-- PWA & Mobile Meta Tags (Hỗ trợ iPhone / iOS Safari & Android) -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0b88c0">
+    <meta name="theme-color" content="#c41e1e">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -25,17 +25,17 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=10">
+    <link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
     <header class="app-header">
         <div class="header-container">
             <div class="header-brand">
                 <div class="header-icon">
-                    <span class="wave-emoji">🌊</span>
+                    <span class="wave-emoji">🏮</span>
                 </div>
                 <div class="header-text">
-                    <h1 id="app-header-title">Học Từ Vựng N4</h1>
+                    <h1 id="app-header-title">880 Từ Vựng N3 Mimikara</h1>
                 </div>
             </div>
             <div class="header-actions">
@@ -57,30 +57,9 @@
     <main class="main-container">
         <!-- BẢNG ĐIỀU KHIỂN -->
         <section class="card controls-card" id="controls-section">
-            <h2 class="card-title">⚙️ Cài Đặt Bài Học</h2>
-
-            <!-- CHỌN CẤP ĐỘ HỌC (JLPT N4 vs JLPT N3) -->
-            <div class="level-switcher-container">
-                <div class="level-switcher-header">
-                    <span class="label-icon">🏆</span>
-                    <span class="level-switcher-title">Chọn cấp độ JLPT ôn luyện:</span>
-                </div>
-                <div class="level-tabs" role="tablist">
-                    <button type="button" class="level-tab-btn active" data-level="N4" id="level-btn-n4">
-                        <span class="level-tab-badge badge-n4">N4</span>
-                        <div class="level-tab-info">
-                            <span class="level-tab-name">Minna no Nihongo</span>
-                            <span class="level-tab-sub">2.303 từ • Bài 1–50</span>
-                        </div>
-                    </button>
-                    <button type="button" class="level-tab-btn" data-level="N3" id="level-btn-n3">
-                        <span class="level-tab-badge badge-n3">N3</span>
-                        <div class="level-tab-info">
-                            <span class="level-tab-name">Mimikara & Tổng Hợp</span>
-                            <span class="level-tab-sub">2.039 từ • Trọn bộ N3</span>
-                        </div>
-                    </button>
-                </div>
+            <div class="pdf-title-banner">
+                <div class="pdf-title-main">880 TỪ VỰNG N3 MIMIKARA</div>
+                <div class="pdf-title-sub">▸▸ Chia chuẩn theo 8 bài (635 từ) • Phong cách Vô Diện JP ◂◂</div>
             </div>
             
             <!-- HÀNG 1: Chọn bộ từ & Số lượng từ -->
@@ -144,10 +123,10 @@
                         <span class="label-icon">🎯</span> Chọn cột bạn muốn học (sẽ ẩn để bạn điền):
                     </label>
                     <select id="quiz-mode-select" class="select-control">
-                        <option value="nihongo" selected>🇯🇵 Tiếng Nhật (Điền Hiragana / Romaji / Katakana)</option>
-                        <option value="vietnam">🇻🇳 Tiếng Việt (Điền nghĩa Tiếng Việt)</option>
-                        <option value="kanji">漢字 Kanji (Điền chữ Hán)</option>
-                        <option value="hanviet">📜 Hán Việt (Điền âm Hán Việt)</option>
+                        <option value="nihongo" selected>🇯🇵 CÁCH ĐỌC (Điền Hiragana / Romaji / Katakana)</option>
+                        <option value="vietnam">🇻🇳 NGHĨA (Điền nghĩa Tiếng Việt)</option>
+                        <option value="kanji">漢字 TỪ VỰNG (Điền chữ Hán / Kanji)</option>
+                        <option value="hanviet">📜 ÂM HÁN VIỆT (Điền âm Hán Việt)</option>
                     </select>
                 </div>
             </div>
@@ -195,22 +174,30 @@
                 💡 <strong>Kiểm tra tức thì:</strong> Gõ xong nhấn <strong>Enter</strong> hoặc chuyển sang ô khác. Đúng sẽ báo <strong class="badge-success-inline">xanh 🟢</strong> và tự nhảy tiếp; sai sẽ rung báo <strong class="badge-danger-inline">đỏ 🔴</strong> để bạn tự gõ lại cho đến khi đúng (tuyệt đối không hiện đáp án). <em>(Nhấn <strong>Shift + Enter</strong> nếu muốn bỏ qua câu)</em>.
             </div>
 
-            <!-- Bảng 4 Cột Chuẩn -->
-            <div class="table-container">
+            <!-- Bảng 4 Cột Chuẩn Theo PDF Mimikara -->
+            <div class="table-container pdf-table-frame">
+                <div class="pdf-table-top-header">
+                    <span class="pdf-mascot-pill">👻 Mimikara N3</span>
+                    <span id="pdf-lesson-heading" class="pdf-lesson-heading">▸▸ Bài 1 ◂◂</span>
+                    <span class="pdf-page-badge">N3</span>
+                </div>
                 <table class="vocab-table" id="vocab-table">
                     <thead>
                         <tr>
                             <th class="col-stt">STT</th>
-                            <th class="col-nihongo">Tiếng Nhật</th>
-                            <th class="col-vietnam">Tiếng Việt</th>
-                            <th class="col-kanji">Kanji</th>
-                            <th class="col-hanviet">Hán Việt</th>
+                            <th class="col-kanji">TỪ VỰNG</th>
+                            <th class="col-nihongo">CÁCH ĐỌC</th>
+                            <th class="col-vietnam">NGHĨA</th>
+                            <th class="col-hanviet">ÂM HÁN VIỆT</th>
                         </tr>
                     </thead>
                     <tbody id="vocab-body">
                         <!-- Render động qua JavaScript -->
                     </tbody>
                 </table>
+                <div class="pdf-table-footer-bar">
+                    🏮 Tiếng Nhật không khó — 880 Từ Vựng N3 Mimikara 🏮
+                </div>
             </div>
 
             <!-- Nút Hành Động Quiz (Đã bỏ nút Kiểm Tra Kết Quả vì hệ thống tự động kiểm tra tức thì từng từ) -->
@@ -235,7 +222,7 @@
                     <button id="game-exit-btn" class="btn btn-sm btn-ghost" title="Thoát về bảng cài đặt">
                         ← Thoát Game
                     </button>
-                    <div class="game-level-tag" id="game-level-tag">🎌 N4 • Danh từ</div>
+                    <div class="game-level-tag" id="game-level-tag">🏮 Mimikara N3 • Bài 1</div>
                 </div>
                 <div class="game-hud-center">
                     <div class="game-progress-info">
@@ -378,7 +365,7 @@
     </main>
 
     <footer class="app-footer">
-        <p>📘 Web Học Từ Vựng N4 &bull; Dữ liệu theo giáo trình <strong>Minna no Nihongo (Bài 1–50)</strong></p>
+        <p>🏮 <strong>880 Từ Vựng N3 Mimikara</strong> &bull; Chia chuẩn theo 8 bài (Bài 1–8)</p>
     </footer>
 
     <!-- MODAL HƯỚNG DẪN CÀI ĐẶT APP CHO IPHONE & ANDROID -->
@@ -501,9 +488,8 @@
     </div>
 
     <!-- Scripts -->
-    <script src="js/data.js?v=10"></script>
-    <script src="js/data_n3.js?v=10"></script>
-    <script src="js/app.js?v=10"></script>
+    <script src="js/data.js?v=11"></script>
+    <script src="js/app.js?v=11"></script>
 
     <!-- PWA Service Worker Registration -->
     <script>

@@ -4,13 +4,17 @@
    ======================================================== */
 
 :root {
-    /* Exact Vibrant Cerulean / Sky Blue Gradient from User Image */
-    --blue-start:  #0b88c0;
-    --blue-mid:    #0d9ecd;
-    --blue-end:    #14b2d9;
-    --blue-dark:   #0873a3;
-    --blue-light:  #f0f9ff;
-    --blue-hover:  #0a7cb0;
+    /* Mimikara N3 PDF Palette: Crimson Red & Warm Cream */
+    --blue-start:  #c41e1e;
+    --blue-mid:    #d32f2f;
+    --blue-end:    #b71c1c;
+    --blue-dark:   #991b1b;
+    --blue-light:  #fdf2f2;
+    --blue-hover:  #a51818;
+    --cream-bg:    #fdf6ee;
+    --cream-row:   #fffdf9;
+    --cream-alt:   #fdf5eb;
+    --pdf-border:  #e5b8b8;
 
     /* Semantic Feedback Colors */
     --correct-bg:     #e8f5e9;
@@ -63,7 +67,7 @@ html {
 
 body {
     font-family: var(--font-sans);
-    background: linear-gradient(180deg, #edf6fc 0%, #f4f8fb 240px, #f8fafc 100%);
+    background: linear-gradient(180deg, #fdf3e7 0%, #fdf6ee 240px, #faf3eb 100%);
     color: var(--gray-800);
     min-height: 100vh;
     display: flex;
@@ -71,13 +75,13 @@ body {
     line-height: 1.5;
 }
 
-/* HEADER — ĐÚNG THEO HÌNH 1 CỦA BẠN */
+/* HEADER — PHONG CÁCH MIMIKARA N3 PDF */
 .app-header {
     background: linear-gradient(90deg, var(--blue-start) 0%, var(--blue-mid) 50%, var(--blue-end) 100%);
     color: var(--white);
     height: 62px;
     padding: 0 1.5rem;
-    box-shadow: 0 2px 10px rgba(11, 136, 192, 0.25);
+    box-shadow: 0 3px 12px rgba(196, 30, 30, 0.28);
     display: flex;
     align-items: center;
 }
@@ -669,12 +673,85 @@ body {
     transition: width 0.3s ease;
 }
 
-/* TABLE 4 CỘT CHUẨN — NỀN TRẮNG TINH */
-.table-container {
+/* PDF TITLE BANNER & TABLE FRAME (MIMIKARA N3 VÔ DIỆN JP STYLE) */
+.pdf-title-banner {
+    text-align: center;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 2px dashed var(--pdf-border);
+}
+
+.pdf-title-main {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--blue-start);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.pdf-title-sub {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--blue-dark);
+    margin-top: 0.2rem;
+}
+
+.pdf-table-top-header {
+    background: var(--cream-bg);
+    padding: 0.65rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--blue-start);
+}
+
+.pdf-mascot-pill {
     background: var(--white);
+    border: 1.5px solid var(--blue-start);
+    color: var(--blue-start);
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--radius-full);
+}
+
+.pdf-lesson-heading {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--blue-start);
+    letter-spacing: 0.02em;
+}
+
+.pdf-page-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--blue-start);
+    color: var(--blue-start);
+    font-weight: 800;
+    font-size: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--white);
+}
+
+.pdf-table-footer-bar {
+    background: var(--cream-bg);
+    color: var(--blue-dark);
+    text-align: center;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border-top: 2px solid var(--blue-start);
+}
+
+/* TABLE 4 CỘT CHUẨN — PHONG CÁCH PDF MIMIKARA N3 */
+.table-container {
+    background: var(--cream-row);
     border-radius: var(--radius-md);
-    box-shadow: 0 4px 20px rgba(11, 136, 192, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
-    border: 1px solid rgba(11, 136, 192, 0.15);
+    box-shadow: 0 6px 24px rgba(196, 30, 30, 0.1), 0 1px 3px rgba(0, 0, 0, 0.04);
+    border: 2px solid var(--blue-start);
     overflow-x: auto;
     margin-bottom: 1.5rem;
 }
@@ -687,12 +764,14 @@ body {
 }
 
 .vocab-table thead th {
-    background: linear-gradient(90deg, var(--blue-start) 0%, var(--blue-mid) 50%, var(--blue-end) 100%);
+    background: var(--blue-start);
     color: var(--white);
-    padding: 0.9rem 0.75rem;
-    font-weight: 600;
+    padding: 0.85rem 0.75rem;
+    font-weight: 700;
+    font-size: 0.88rem;
+    letter-spacing: 0.03em;
     text-align: center;
-    border-right: 1px solid rgba(255, 255, 255, 0.18);
+    border-right: 1px solid rgba(255, 255, 255, 0.25);
     position: sticky;
     top: 0;
     z-index: 10;
@@ -703,18 +782,19 @@ body {
 }
 
 .col-stt { width: 50px; }
-.col-nihongo { width: 26%; }
-.col-vietnam { width: 30%; }
 .col-kanji { width: 22%; }
+.col-nihongo { width: 24%; }
+.col-vietnam { width: 32%; }
 .col-hanviet { width: 18%; }
 
 .vocab-table tbody tr {
-    border-bottom: 1px solid var(--gray-200);
+    border-bottom: 1px solid var(--pdf-border);
+    background-color: var(--cream-row);
     transition: background-color 0.15s ease;
 }
 
 .vocab-table tbody tr:nth-child(even) {
-    background-color: var(--gray-50);
+    background-color: var(--cream-alt);
 }
 
 .vocab-table tbody tr:hover {
@@ -722,9 +802,14 @@ body {
 }
 
 .vocab-table td {
-    padding: 0.75rem 0.6rem;
+    padding: 0.72rem 0.6rem;
     text-align: center;
     vertical-align: middle;
+    border-right: 1px solid var(--pdf-border);
+}
+
+.vocab-table td:last-child {
+    border-right: none;
 }
 
 .td-stt {
@@ -772,13 +857,15 @@ body {
 .td-kanji {
     font-family: var(--font-jp);
     font-size: 1.15rem;
-    font-weight: 600;
-    color: var(--blue-start);
+    font-weight: 700;
+    color: var(--gray-900);
 }
 
 .td-hanviet {
     color: var(--gray-700);
-    font-weight: 500;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
 }
 
 .td-empty {
