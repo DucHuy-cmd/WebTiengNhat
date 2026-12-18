@@ -2471,3 +2471,58 @@ td.cell-wrong {
         gap: 0.5rem;
     }
 }
+
+/* MULTI-COLUMN SELECTION PILLS */
+.quiz-columns-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.55rem;
+}
+
+.col-check-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.58rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--gray-300);
+    background: var(--white);
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    transition: all 0.18s ease;
+    user-select: none;
+}
+
+.col-check-pill:hover {
+    border-color: var(--blue-start);
+    background: var(--blue-light);
+}
+
+.col-check-pill.checked {
+    border-color: var(--blue-start);
+    background: var(--blue-light);
+    color: var(--blue-start);
+    box-shadow: 0 2px 8px rgba(196, 30, 30, 0.12);
+}
+
+.col-check-pill input[type="checkbox"] {
+    accent-color: var(--blue-start);
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+    .quiz-columns-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.45rem;
+    }
+
+    .col-check-pill {
+        padding: 0.5rem 0.55rem;
+        font-size: 0.78rem;
+    }
+}

@@ -14,7 +14,7 @@
     var limitInput          = null;
     var chipBtns            = null;
     var filterModeSelect    = null;
-    var quizModeSelect      = null;
+    var quizColCheckboxes   = null;
     var startBtn            = null;
     var romajiConvertCheck  = null;
     var resetCatBtn         = null;
@@ -44,11 +44,11 @@
     var savedProgressText   = null;
 
     // ---- State ----
-    var currentCategory = '';
-    var currentData     = [];
-    var wrongData       = [];
-    var quizMode        = 'nihongo';
-    var isChecked       = false;
+    var currentCategory   = '';
+    var currentData       = [];
+    var wrongData         = [];
+    var selectedQuizModes = ['nihongo'];
+    var isChecked         = false;
 
     // Display labels for quiz columns (chuẩn theo PDF Mimikara)
     var columnNames = {
@@ -69,7 +69,7 @@
         limitInput         = document.getElementById('limit-input');
         chipBtns           = document.querySelectorAll('.chip-btn');
         filterModeSelect   = document.getElementById('filter-mode-select');
-        quizModeSelect     = document.getElementById('quiz-mode-select');
+        quizColCheckboxes  = document.querySelectorAll('input[name="quiz-col"]');
         startBtn           = document.getElementById('start-btn');
         romajiConvertCheck = document.getElementById('romaji-convert-check');
         resetCatBtn        = document.getElementById('reset-cat-btn');
@@ -585,6 +585,29 @@
             }
         });
 
+        // Multi-column checkbox selection (phải giữ ít nhất 1 cột được chọn)
+        if (quizColCheckboxes && quizColCheckboxes.length > 0) {
+            quizColCheckboxes.forEach(function (cb) {
+                if (cb.parentElement) {
+                    cb.parentElement.classList.toggle('checked', cb.checked);
+                }
+                cb.addEventListener('change', function () {
+                    var checkedCount = 0;
+                    quizColCheckboxes.forEach(function (item) {
+                        if (item.checked) checkedCount++;
+                    });
+                    if (checkedCount === 0) {
+                        cb.checked = true;
+                        triggerShake(cb.parentElement);
+                        return;
+                    }
+                    if (cb.parentElement) {
+                        cb.parentElement.classList.toggle('checked', cb.checked);
+                    }
+                });
+            });
+        }
+
         // Quick limit chip buttons
         chipBtns.forEach(function (btn) {
             btn.addEventListener('click', function () {
@@ -853,7 +876,15 @@
 
     function startQuiz(isRetry) {
         currentCategory = categorySelect.value;
-        quizMode = quizModeSelect ? quizModeSelect.value : 'nihongo';
+        selectedQuizModes = [];
+        if (quizColCheckboxes && quizColCheckboxes.length > 0) {
+            quizColCheckboxes.forEach(function (cb) {
+                if (cb.checked) selectedQuizModes.push(cb.value);
+            });
+        }
+        if (selectedQuizModes.length === 0) {
+            selectedQuizModes = ['nihongo'];
+        }
 
         if (!isRetry) {
             var rawList = (getActiveVocabData()[currentCategory] || []).map(function (item) {
@@ -932,7 +963,10 @@
         if (pdfHeading) {
             pdfHeading.textContent = '▸▸ ' + catTitle.split('—')[0].trim() + ' ◂◂';
         }
-        quizBadge.textContent = 'Đang học: ' + columnNames[quizMode];
+        var badgeNames = selectedQuizModes.map(function (m) {
+            return columnNames[m] || m;
+        }).join(' + ');
+        quizBadge.textContent = 'Đang học: ' + badgeNames;
         quizCounter.textContent = '0 / ' + currentData.length + ' từ';
         updateProgress();
 
@@ -1060,8 +1094,24 @@
         }
 
         if (nextInput) {
-            nextInput.focus();
-            nextInput.select();
+            var wasEmpty = (nextInput.value.trim() === '');
+            nextInput._userKeyedAfterFocus = false;
+            if (currentInput && typeof currentInput.blur === 'function') {
+                currentInput.blur();
+            }
+            setTimeout(function () {
+                nextInput.focus();
+                if (wasEmpty) {
+                    nextInput.value = '';
+                    setTimeout(function () {
+                        if (!nextInput._userKeyedAfterFocus && nextInput.value !== '') {
+                            nextInput.value = '';
+                        }
+                    }, 45);
+                } else {
+                    nextInput.select();
+                }
+            }, 55);
         } else {
             // Toàn bộ các câu đều đã trả lời chính xác!
             checkAnswers();
@@ -1082,6 +1132,7 @@
         var answer     = input.getAttribute('data-answer');
         var userAnswer = input.value.trim();
         var rowIndex   = parseInt(input.getAttribute('data-index'), 10);
+        var colMode    = input.getAttribute('data-col') || 'nihongo';
         var td         = input.parentElement;
         var word       = currentData[rowIndex];
 
@@ -1094,7 +1145,7 @@
             return;
         }
 
-        var correctMatch = isMatch(userAnswer, answer, quizMode);
+        var correctMatch = isMatch(userAnswer, answer, colMode);
 
         if (correctMatch) {
             // ĐÚNG 🟢
@@ -1106,34 +1157,41 @@
             td.classList.add('cell-correct');
             input.disabled = true;
 
-            // Ghi nhận chuỗi ngày học (Streak 20 từ)
-            StreakManager.onWordCorrect();
+            // Kiểm tra xem tất cả các ô ẩn của từ (hàng) này đã hoàn thành hết chưa
+            var rowInputs = document.querySelectorAll('.quiz-input[data-index="' + rowIndex + '"]');
+            var rowAllDone = true;
+            rowInputs.forEach(function (ri) {
+                if (!ri.disabled) rowAllDone = false;
+            });
 
-            if (word) {
-                word._checked = true;
-                var progress = loadProgress();
-                var k = getWordKey(currentCategory, word);
-                var prev = progress[k] || { correct: 0, wrong: 0 };
+            if (rowAllDone) {
+                // Ghi nhận chuỗi ngày học (Streak 20 từ) - mỗi từ chỉ tính 1 lần
+                StreakManager.onWordCorrect();
 
-                if (word._hadWrong) {
-                    // Câu này từng bị gõ sai trước đó trong lượt này
-                    progress[k] = {
-                        status: 'review',
-                        correct: prev.correct || 0,
-                        wrong: (prev.wrong || 0) + 1,
-                        updatedAt: Date.now()
-                    };
-                } else {
-                    // Đúng ngay từ lần gõ đầu tiên
-                    progress[k] = {
-                        status: 'learned',
-                        correct: (prev.correct || 0) + 1,
-                        wrong: prev.wrong || 0,
-                        updatedAt: Date.now()
-                    };
+                if (word) {
+                    word._checked = true;
+                    var progress = loadProgress();
+                    var k = getWordKey(currentCategory, word);
+                    var prev = progress[k] || { correct: 0, wrong: 0 };
+
+                    if (word._hadWrong) {
+                        progress[k] = {
+                            status: 'review',
+                            correct: prev.correct || 0,
+                            wrong: (prev.wrong || 0) + 1,
+                            updatedAt: Date.now()
+                        };
+                    } else {
+                        progress[k] = {
+                            status: 'learned',
+                            correct: (prev.correct || 0) + 1,
+                            wrong: prev.wrong || 0,
+                            updatedAt: Date.now()
+                        };
+                    }
+                    saveProgress(progress);
+                    updateCategoryStatsUI();
                 }
-                saveProgress(progress);
-                updateCategoryStatsUI();
             }
 
             updateProgress();
@@ -1205,7 +1263,7 @@
                 var td = document.createElement('td');
                 var cellValue = word[col] || '';
 
-                if (col === quizMode) {
+                if (selectedQuizModes.indexOf(col) !== -1) {
                     td.className = 'input-cell';
 
                     if (!cellValue || cellValue === '—' || cellValue === '-') {
@@ -1217,6 +1275,8 @@
                         input.className = 'quiz-input';
                         input.setAttribute('data-answer', cellValue);
                         input.setAttribute('data-index', String(index));
+                        input.setAttribute('data-col', col);
+                        input.setAttribute('enterkeyhint', 'next');
                         input.placeholder = 'Nhập ' + columnNames[col] + '...';
                         input.setAttribute('autocomplete', 'off');
                         input.setAttribute('autocorrect', 'off');
@@ -1227,14 +1287,17 @@
                         var isComposing = false;
                         input.addEventListener('compositionstart', function () {
                             isComposing = true;
+                            input._userKeyedAfterFocus = true;
                         });
                         input.addEventListener('compositionend', function () {
                             isComposing = false;
                             if (col === 'nihongo' && romajiConvertCheck && romajiConvertCheck.checked) {
                                 var original = input.value;
-                                var converted = romajiToHiragana(original);
-                                if (converted !== original) {
-                                    input.value = converted;
+                                if (/[a-zA-Z]/.test(original)) {
+                                    var converted = romajiToHiragana(original);
+                                    if (converted !== original) {
+                                        input.value = converted;
+                                    }
                                 }
                             }
                             updateProgress();
@@ -1244,13 +1307,15 @@
                         input.addEventListener('input', function (e) {
                             if (col === 'nihongo' && romajiConvertCheck && romajiConvertCheck.checked && !isComposing) {
                                 var original = input.value;
-                                var selStart = input.selectionStart;
-                                var converted = romajiToHiragana(original);
-                                if (converted !== original) {
-                                    var diff = converted.length - original.length;
-                                    input.value = converted;
-                                    var newPos = Math.max(0, selStart + diff);
-                                    try { input.setSelectionRange(newPos, newPos); } catch (err) {}
+                                if (/[a-zA-Z~_\-]/.test(original)) {
+                                    var selStart = input.selectionStart;
+                                    var converted = romajiToHiragana(original);
+                                    if (converted !== original) {
+                                        var diff = converted.length - original.length;
+                                        input.value = converted;
+                                        var newPos = Math.max(0, selStart + diff);
+                                        try { input.setSelectionRange(newPos, newPos); } catch (err) {}
+                                    }
                                 }
                             }
 
@@ -1265,18 +1330,20 @@
 
                         // Nhấn Enter kiểm tra tức thì (CHỈ bắt trên keydown, TUYỆT ĐỐI BỎ keyup để tránh nhảy kép ô)
                         input.addEventListener('keydown', function (e) {
-                            if (e.key === 'Enter' || e.keyCode === 13) {
-                                if (e.isComposing || isComposing) {
-                                    return;
-                                }
-                                e.preventDefault();
-                                if (e.shiftKey) {
-                                    // Shift + Enter: bỏ qua sang câu tiếp theo
-                                    focusNextInput(input);
-                                } else {
-                                    // Enter: Kiểm tra tức thì câu này!
-                                    checkSingleInput(input, { fromBlur: false });
-                                }
+                            if (e.key !== 'Enter' && e.keyCode !== 13) {
+                                input._userKeyedAfterFocus = true;
+                                return;
+                            }
+                            if (e.isComposing || isComposing) {
+                                return;
+                            }
+                            e.preventDefault();
+                            if (e.shiftKey) {
+                                // Shift + Enter: bỏ qua sang câu tiếp theo
+                                focusNextInput(input);
+                            } else {
+                                // Enter: Kiểm tra tức thì câu này!
+                                checkSingleInput(input, { fromBlur: false });
                             }
                         });
 
@@ -1434,11 +1501,12 @@
             var answer     = input.getAttribute('data-answer');
             var userAnswer = input.value;
             var rowIndex   = parseInt(input.getAttribute('data-index'), 10);
+            var colMode    = input.getAttribute('data-col') || 'nihongo';
             var td         = input.parentElement;
             var word       = currentData[rowIndex];
 
             var alreadyDisabled = input.disabled;
-            var correctMatch = isMatch(userAnswer, answer, quizMode);
+            var correctMatch = isMatch(userAnswer, answer, colMode);
 
             if (correctMatch) {
                 // ĐÚNG MÀU XANH
@@ -1448,8 +1516,16 @@
                 td.classList.add('cell-correct');
                 input.disabled = true;
 
-                if (!alreadyDisabled) {
-                    StreakManager.onWordCorrect();
+                if (!alreadyDisabled && word && !word._checked) {
+                    var rowInputs = document.querySelectorAll('.quiz-input[data-index="' + rowIndex + '"]');
+                    var rowAllDone = true;
+                    rowInputs.forEach(function (ri) {
+                        if (!ri.disabled) rowAllDone = false;
+                    });
+                    if (rowAllDone) {
+                        word._checked = true;
+                        StreakManager.onWordCorrect();
+                    }
                 }
 
                 if (word && word._hadWrong) {

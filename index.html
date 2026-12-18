@@ -25,7 +25,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=11">
+    <link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body>
     <header class="app-header">
@@ -119,15 +119,27 @@
                 </div>
 
                 <div class="form-group flex-1">
-                    <label for="quiz-mode-select" class="form-label">
-                        <span class="label-icon">🎯</span> Chọn cột bạn muốn học (sẽ ẩn để bạn điền):
+                    <label class="form-label">
+                        <span class="label-icon">🎯</span> Chọn cột muốn ẩn để điền (chọn được nhiều cột):
                     </label>
-                    <select id="quiz-mode-select" class="select-control">
-                        <option value="nihongo" selected>🇯🇵 CÁCH ĐỌC (Điền Hiragana / Romaji / Katakana)</option>
-                        <option value="vietnam">🇻🇳 NGHĨA (Điền nghĩa Tiếng Việt)</option>
-                        <option value="kanji">漢字 TỪ VỰNG (Điền chữ Hán / Kanji)</option>
-                        <option value="hanviet">📜 ÂM HÁN VIỆT (Điền âm Hán Việt)</option>
-                    </select>
+                    <div class="quiz-columns-grid" id="quiz-columns-group">
+                        <label class="col-check-pill">
+                            <input type="checkbox" name="quiz-col" value="kanji">
+                            <span>漢字 TỪ VỰNG</span>
+                        </label>
+                        <label class="col-check-pill checked">
+                            <input type="checkbox" name="quiz-col" value="nihongo" checked>
+                            <span>🇯🇵 CÁCH ĐỌC</span>
+                        </label>
+                        <label class="col-check-pill">
+                            <input type="checkbox" name="quiz-col" value="vietnam">
+                            <span>🇻🇳 NGHĨA</span>
+                        </label>
+                        <label class="col-check-pill">
+                            <input type="checkbox" name="quiz-col" value="hanviet">
+                            <span>📜 ÂM HÁN VIỆT</span>
+                        </label>
+                    </div>
                 </div>
             </div>
 
@@ -488,8 +500,8 @@
     </div>
 
     <!-- Scripts -->
-    <script src="js/data.js?v=11"></script>
-    <script src="js/app.js?v=11"></script>
+    <script src="js/data.js?v=12"></script>
+    <script src="js/app.js?v=12"></script>
 
     <!-- PWA Service Worker Registration -->
     <script>
