@@ -3,7 +3,7 @@
    Supports 100% Offline Learning with Network-First Strategy
    ======================================================== */
 
-const CACHE_NAME = 'webtiengnhat-v14';
+const CACHE_NAME = 'webtiengnhat-v15';
 
 const STATIC_ASSETS = [
     './',

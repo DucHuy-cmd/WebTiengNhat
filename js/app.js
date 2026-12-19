@@ -412,7 +412,7 @@
                     limitInput.value = '20';
                     if (chipBtns) {
                         chipBtns.forEach(function (b) {
-                            if (b.getAttribute('data-value') === '20') {
+                            if (b.getAttribute('data-val') === '20') {
                                 b.classList.add('active');
                             } else {
                                 b.classList.remove('active');
@@ -1556,7 +1556,7 @@
             .replace(/[\s\u3000]+/g, '')
             .replace(/[~～]/g, '')
             .replace(/[-–—_]/g, 'ー')
-            .replace(/[.,:;?!/\\()\[\]'"`]/g, '');
+            .replace(/[.,:;?!/\\()\[\]（）「」・'"`]/g, '');
     }
 
     function normalizeJapaneseText(text) {
@@ -1567,7 +1567,7 @@
         s = s.replace(/[\s\u3000]+/g, '')
              .replace(/[~～]/g, '')
              .replace(/[-–—_]/g, 'ー')
-             .replace(/[.,:;?!/\\()\[\]'"`]/g, '');
+             .replace(/[.,:;?!/\\()\[\]（）「」・'"`]/g, '');
         return s;
     }
 
@@ -1575,23 +1575,29 @@
         if (!rawAnswer) return [];
         var list = [rawAnswer];
 
-        var parts = rawAnswer.split(/[/,;、，]/);
+        var parts = rawAnswer.split(/[/,;、，・]/);
         parts.forEach(function (part) {
             var trimmed = part.trim();
             if (trimmed) {
                 list.push(trimmed);
 
-                var withoutParen = trimmed.replace(/\([^)]*\)/g, '').trim();
+                var withoutParen = trimmed.replace(/\([^)]*\)|（[^）]*）/g, '').trim();
                 if (withoutParen && withoutParen !== trimmed) {
                     list.push(withoutParen);
                 }
 
-                var match = trimmed.match(/\(([^)]+)\)/);
-                if (match && match[1]) {
-                    list.push(match[1].trim());
+                var match = trimmed.match(/\(([^)]+)\)|（([^）]+)）/);
+                var inner = match && (match[1] || match[2]);
+                if (inner) {
+                    list.push(inner.trim());
                 }
             }
         });
+
+        var wholeWithoutParen = rawAnswer.replace(/\([^)]*\)|（[^）]*）/g, '').trim();
+        if (wholeWithoutParen) {
+            list.push(wholeWithoutParen);
+        }
 
         return list;
     }
@@ -1898,14 +1904,15 @@
 
     function cleanGameTarget(nihongo) {
         if (!nihongo) return { displayPrefix: '', targetKana: '' };
-        var s = nihongo.split(/[\/,／、,]/)[0].trim();
-        s = katakanaToHiragana(s);
+        var s = nihongo.replace(/\([^)]*\)|（[^）]*）/g, '').trim();
+        s = s.split(/[\/,／、・]/)[0].trim();
+        s = katakanaToHiragana(s).toLowerCase();
         var prefix = '';
         if (s.startsWith('～') || s.startsWith('~')) {
             prefix = '～';
             s = s.replace(/^[～~]/, '').trim();
         }
-        s = s.replace(/[\(\)\[\]「」\s]/g, '').trim();
+        s = s.replace(/[\(\)（）\[\]「」\s]/g, '').trim();
         return { displayPrefix: prefix, targetKana: s };
     }
 
@@ -2230,10 +2237,11 @@
         while (currentSlotIdx < targetSlots.length) {
             var targetChar = targetSlots[currentSlotIdx];
 
-            // Special matching for chōonpu 'ー': accept '-' or '_' or vowel match
+            // Special matching for chōonpu 'ー' and ASCII words like 'AED'
             var isChoonpuMatch = (targetChar === 'ー' && (converted.startsWith('ー') || converted.startsWith('-')));
+            var isAsciiMatch = (/^[a-z0-9]$/.test(targetChar) && inputVal.startsWith(targetChar));
 
-            if (converted.startsWith(targetChar) || isChoonpuMatch) {
+            if (converted.startsWith(targetChar) || isChoonpuMatch || isAsciiMatch) {
                 var slotEl = gameSlotsRow ? gameSlotsRow.querySelector('[data-idx="' + currentSlotIdx + '"]') : null;
                 if (slotEl) {
                     slotEl.textContent = targetChar;
@@ -2245,9 +2253,15 @@
                 gameCorrectChars++;
                 playPop();
 
-                var advanceLen = isChoonpuMatch && converted.startsWith('-') ? 1 : targetChar.length;
-                converted = converted.slice(advanceLen);
-                gameTypeInput.value = converted;
+                var advanceLen = (isAsciiMatch || (isChoonpuMatch && converted.startsWith('-'))) ? 1 : targetChar.length;
+                if (isAsciiMatch) {
+                    inputVal = inputVal.slice(1);
+                    converted = katakanaToHiragana(romajiToHiragana(inputVal));
+                    gameTypeInput.value = inputVal;
+                } else {
+                    converted = converted.slice(advanceLen);
+                    gameTypeInput.value = converted;
+                }
                 matched = true;
 
                 // Highlight next slot if any
