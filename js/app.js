@@ -103,6 +103,7 @@
         }
 
         bindEvents();
+        initSoundControls();
         initPwaHandlers();
         initStreakHandlers();
         StreakManager.init();
@@ -852,36 +853,117 @@
     }
 
     // ========================================================
-    //  Multi-Tier Audio Engine (Google TTS + Web Speech API Fallback)
-    //  Tối ưu 100% âm thanh chuẩn tiếng Nhật trên cả iPhone và Android
+    //  Multi-Tier Audio Engine (AudioSession Ambient + Sound Toggle)
+    //  KHÔNG chiếm Audio Focus khi vừa mở app -> giữ nhạc nền luôn phát!
     // ========================================================
 
+    var SOUND_PREF_KEY    = 'webtiengnhat_sound_enabled';
+    var soundEnabled      = true;
     var sharedAudioPlayer = null;
-    var isAudioUnlocked = false;
+    var sharedAudioCtx    = null;
+    var isAudioUnlocked   = false;
 
     try {
-        sharedAudioPlayer = new Audio();
-        sharedAudioPlayer.preload = 'auto';
-    } catch (e) {
-        console.warn('HTML5 Audio not available:', e);
+        var savedSoundPref = localStorage.getItem(SOUND_PREF_KEY);
+        if (savedSoundPref === '0') {
+            soundEnabled = false;
+        }
+    } catch (e) {}
+
+    function setAmbientAudioSession() {
+        try {
+            if (typeof navigator !== 'undefined' && navigator.audioSession) {
+                navigator.audioSession.type = 'ambient';
+            }
+        } catch (e) {}
+    }
+    setAmbientAudioSession();
+
+    function getSharedAudioPlayer() {
+        if (!sharedAudioPlayer) {
+            try {
+                sharedAudioPlayer = new Audio();
+                sharedAudioPlayer.preload = 'none';
+            } catch (e) {
+                console.warn('HTML5 Audio not available:', e);
+            }
+        }
+        return sharedAudioPlayer;
     }
 
-    // Cơ chế mở khóa âm thanh trên điện thoại di động (Mobile Autoplay Unlock)
+    function getSharedAudioCtx() {
+        if (!soundEnabled) return null;
+        setAmbientAudioSession();
+        try {
+            if (!sharedAudioCtx) {
+                var AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return null;
+                sharedAudioCtx = new AudioCtx();
+            }
+            if (sharedAudioCtx.state === 'suspended') {
+                sharedAudioCtx.resume();
+            }
+            return sharedAudioCtx;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function stopAllAppAudio() {
+        if (sharedAudioPlayer) {
+            try {
+                sharedAudioPlayer.pause();
+                sharedAudioPlayer.currentTime = 0;
+            } catch (e) {}
+        }
+        if ('speechSynthesis' in window) {
+            try {
+                window.speechSynthesis.cancel();
+            } catch (e) {}
+        }
+    }
+
+    function updateSoundToggleUI() {
+        var btn   = document.getElementById('sound-toggle-btn');
+        var icon  = document.getElementById('sound-toggle-icon');
+        var label = document.getElementById('sound-toggle-label');
+        if (!btn) return;
+        if (soundEnabled) {
+            btn.classList.remove('sound-muted');
+            btn.setAttribute('title', 'Âm thanh đang BẬT (Bấm để tắt nếu muốn giữ nhạc nền khi làm bài)');
+            if (icon) icon.textContent = '🔊';
+            if (label) label.textContent = 'Âm';
+        } else {
+            btn.classList.add('sound-muted');
+            btn.setAttribute('title', 'Đã TẮT âm hiệu ứng để giữ nhạc nền (Bấm để bật lại)');
+            if (icon) icon.textContent = '🔇';
+            if (label) label.textContent = 'Tắt';
+        }
+    }
+
+    function initSoundControls() {
+        var btn = document.getElementById('sound-toggle-btn');
+        updateSoundToggleUI();
+        if (btn) {
+            btn.addEventListener('click', function () {
+                soundEnabled = !soundEnabled;
+                try {
+                    localStorage.setItem(SOUND_PREF_KEY, soundEnabled ? '1' : '0');
+                } catch (e) {}
+                if (!soundEnabled) {
+                    stopAllAppAudio();
+                }
+                updateSoundToggleUI();
+            });
+        }
+    }
+
+    // Chỉ mở khóa audio khi người dùng CHỦ ĐỘNG bấm vào tính năng cần âm thanh (Game hoặc nút Loa)
+    // Tuyệt đối KHÔNG gắn trên document touchstart/click để tránh tắt nhạc nền khi vừa mở app!
     function unlockMobileAudio() {
         if (isAudioUnlocked) return;
         isAudioUnlocked = true;
-
-        if (sharedAudioPlayer) {
-            // Phát 1 frame âm thanh ngắn để iOS Safari & Android cấp quyền phát tự động
-            sharedAudioPlayer.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==';
-            var p = sharedAudioPlayer.play();
-            if (p !== undefined) {
-                p.then(function () {
-                    sharedAudioPlayer.pause();
-                    sharedAudioPlayer.currentTime = 0;
-                }).catch(function () {});
-            }
-        }
+        setAmbientAudioSession();
 
         if ('speechSynthesis' in window) {
             try {
@@ -890,21 +972,14 @@
                 window.speechSynthesis.speak(dummy);
             } catch (e) {}
         }
-
-        document.removeEventListener('touchstart', unlockMobileAudio, true);
-        document.removeEventListener('touchend', unlockMobileAudio, true);
-        document.removeEventListener('click', unlockMobileAudio, true);
     }
-
-    document.addEventListener('touchstart', unlockMobileAudio, true);
-    document.addEventListener('touchend', unlockMobileAudio, true);
-    document.addEventListener('click', unlockMobileAudio, true);
 
     function cleanJapaneseForSpeech(text) {
         if (!text) return '';
         var s = text.replace(/^[～~]/, '').trim();
-        s = s.split(/[\/,／、]/)[0].trim();
-        s = s.replace(/[\(\)\[\]「」\s]/g, '').trim();
+        s = s.replace(/\([^)]*\)|（[^）]*）/g, '').trim();
+        s = s.split(/[\/,／、・]/)[0].trim();
+        s = s.replace(/[\(\)（）\[\]「」\s]/g, '').trim();
         return s;
     }
 
@@ -929,26 +1004,28 @@
     }
 
     function playOnlineJapaneseAudio(cleanText, onFail) {
-        if (!sharedAudioPlayer || navigator.onLine === false) {
+        var player = getSharedAudioPlayer();
+        if (!player || navigator.onLine === false) {
             if (onFail) onFail();
             return;
         }
+        setAmbientAudioSession();
 
         var encoded = encodeURIComponent(cleanText);
         var googleUrl = 'https://translate.google.com/translate_tts?ie=UTF-8&tl=ja&client=tw-ob&q=' + encoded;
         var youdaoUrl = 'https://dict.youdao.com/dictvoice?audio=' + encoded + '&le=jap';
 
         try {
-            sharedAudioPlayer.pause();
-            sharedAudioPlayer.currentTime = 0;
-            sharedAudioPlayer.src = googleUrl;
+            player.pause();
+            player.currentTime = 0;
+            player.src = googleUrl;
 
-            var p = sharedAudioPlayer.play();
+            var p = player.play();
             if (p !== undefined) {
                 p.catch(function () {
                     try {
-                        sharedAudioPlayer.src = youdaoUrl;
-                        var p2 = sharedAudioPlayer.play();
+                        player.src = youdaoUrl;
+                        var p2 = player.play();
                         if (p2 !== undefined) {
                             p2.catch(function () {
                                 if (onFail) onFail();
@@ -988,10 +1065,16 @@
         }
     }
 
-    function speakJapanese(text) {
+    function speakJapanese(text, options) {
         if (!text) return;
+        var opts = options || {};
+        if (opts.auto && !soundEnabled) return;
+
         var cleanText = cleanJapaneseForSpeech(text);
         if (!cleanText) return;
+
+        setAmbientAudioSession();
+        unlockMobileAudio();
 
         var jaVoice = getJapaneseVoice();
 
@@ -1149,13 +1232,10 @@
     // ========================================================
 
     function playBeep(type) {
+        if (!soundEnabled) return;
         try {
-            var AudioContext = window.AudioContext || window.webkitAudioContext;
-            if (!AudioContext) return;
-            var ctx = new AudioContext();
-            if (ctx.state === 'suspended') {
-                ctx.resume();
-            }
+            var ctx = getSharedAudioCtx();
+            if (!ctx) return;
             var osc = ctx.createOscillator();
             var gain = ctx.createGain();
             osc.connect(gain);
@@ -1880,13 +1960,10 @@
     var wordTransitionTimer = null;
 
     function playPop() {
+        if (!soundEnabled) return;
         try {
-            var AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtx) return;
-            var ctx = new AudioCtx();
-            if (ctx.state === 'suspended') {
-                ctx.resume();
-            }
+            var ctx = getSharedAudioCtx();
+            if (!ctx) return;
             var osc = ctx.createOscillator();
             var gain = ctx.createGain();
             osc.connect(gain);
@@ -2186,8 +2263,8 @@
             gameTypeInput.focus();
         }
 
-        // Speak word audio
-        speakJapanese(currentWord.nihongo);
+        // Speak word audio (auto: tôn trọng nút Tắt âm để bảo vệ nhạc nền)
+        speakJapanese(currentWord.nihongo, { auto: true });
     }
 
     function handleGameKeyDown(e) {

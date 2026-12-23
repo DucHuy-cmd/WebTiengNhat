@@ -15,30 +15,35 @@
     <meta name="apple-mobile-web-app-title" content="Mimikara N3">
 
     <!-- Icons for iOS Safari & Android -->
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png?v=15">
-    <link rel="apple-touch-icon" sizes="192x192" href="assets/icon-192.png?v=15">
-    <link rel="apple-touch-icon" sizes="512x512" href="assets/icon-512.png?v=15">
-    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=15">
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-180.png?v=15">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png?v=16">
+    <link rel="apple-touch-icon" sizes="192x192" href="assets/icon-192.png?v=16">
+    <link rel="apple-touch-icon" sizes="512x512" href="assets/icon-512.png?v=16">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=16">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-180.png?v=16">
 
     <!-- Fonts & CSS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=15">
+    <link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
     <header class="app-header">
         <div class="header-container">
             <div class="header-brand">
                 <div class="header-icon">
-                    <img src="assets/icon-180.png?v=15" alt="App Icon" class="header-app-icon">
+                    <img src="assets/icon-180.png?v=16" alt="App Icon" class="header-app-icon">
                 </div>
                 <div class="header-text">
                     <h1 id="app-header-title">880 Từ Vựng N3 Mimikara</h1>
                 </div>
             </div>
             <div class="header-actions">
+                <!-- NÚT BẬT/TẮT ÂM THANH (GIỮ NHẠC NỀN KHÔNG BỊ TẮT) -->
+                <button id="sound-toggle-btn" class="header-sound-btn" type="button" title="Bật/Tắt âm thanh hiệu ứng (Tắt để vừa nghe nhạc vừa học)">
+                    <span id="sound-toggle-icon">🔊</span>
+                    <span class="sound-label" id="sound-toggle-label">Âm</span>
+                </button>
                 <!-- NÚT CHUỖI NGÀY HỌC (STREAK - NGỌN LỬA ĐEN / XANH) -->
                 <button id="streak-header-btn" class="header-streak-btn flame-black" type="button" title="Chuỗi ngày học (Streak) - Bấm để xem chi tiết">
                     <svg class="streak-flame-icon" viewBox="0 0 24 24" width="20" height="20">
@@ -520,9 +525,9 @@
     </div>
 
     <!-- Scripts -->
-    <script src="js/data.js?v=15"></script>
-    <script src="js/data_kaigo.js?v=15"></script>
-    <script src="js/app.js?v=15"></script>
+    <script src="js/data.js?v=16"></script>
+    <script src="js/data_kaigo.js?v=16"></script>
+    <script src="js/app.js?v=16"></script>
 
     <!-- PWA Service Worker Registration -->
     <script>
